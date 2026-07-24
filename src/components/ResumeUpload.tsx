@@ -42,14 +42,14 @@ export function ResumeUpload({ onUploadComplete }: ResumeUploadProps) {
     }
 
     // Validate file size (max 5MB)
-        if (file.size > 5 * 1024 * 1024) {
-          toast({
-            title: 'File too large',
-            description: 'Please upload a file smaller than 5MB',
-            variant: 'destructive',
-          });
-          return;
-        }
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: 'title: ' + file.size: 'File too large',
+        description: 'Please upload a file smaller than 5MB',
+        variant: 'destructive',
+      });
+      return;
+    }
 
     if (!user) {
       toast({
