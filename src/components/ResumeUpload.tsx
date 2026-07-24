@@ -1,11 +1,11 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { ResumeService } from '@/services/resumeService';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/components/ui/use-toast';
-import { FileUp, FileText, CheckCircle, XCircle } from 'lucide-react';
+import { FileUp, FileText, CheckCircle, XCircle, Eye, Download } from 'lucide-react';
 
 interface ResumeUploadProps {
   onUploadComplete?: (url: string) => void;
@@ -17,13 +17,20 @@ export function ResumeUpload({ onUploadComplete }: ResumeUploadProps) {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [fileInfo, setFileInfo] = useState<{
+    name: string;
+    size: number;
+    type: string;
+  } | null>(null);
+  const previewUrlRef = useRef<string | null>(null);
 
   const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     // Validate file type
-    const allowedTypes = ['application/pdf', 'application/msword', 
+    const allowedTypes = ['application/pdf', 'application/msword',
                           'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
     if (!allowedTypes.includes(file.type)) {
       toast({
@@ -37,7 +44,7 @@ export function ResumeUpload({ onUploadComplete }: ResumeUploadProps) {
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
       toast({
-        title: 'File too large',
+        title: 'title: ' + file.size: 'File too large',
         description: 'Please upload a file smaller than 5MB',
         variant: 'destructive',
       });
@@ -52,6 +59,18 @@ export function ResumeUpload({ onUploadComplete }: ResumeUploadProps) {
       });
       return;
     }
+
+    // Set file info for preview
+    setFileInfo({
+      name: file.name,
+      size: file.size,
+      type: file.type,
+    });
+
+    // Generate preview URL
+    const previewUrl = URL.createObjectURL(file);
+    setPreviewUrl(previewUrl);
+    previewUrlRef.current = previewUrl;
 
     setIsUploading(true);
     setUploadProgress(0);
@@ -70,7 +89,7 @@ export function ResumeUpload({ onUploadComplete }: ResumeUploadProps) {
 
       if (result.success && result.url) {
         // Save metadata to database
-        const saved = await ResumeService.saveResumeMetadata(user.id, result.url);
+        const saved = await ResumeService.saveResumeMetadata(user.id, result.url, result.filePath || '');
         
         if (saved) {
           setUploadedUrl(result.url);
@@ -102,6 +121,15 @@ export function ResumeUpload({ onUploadComplete }: ResumeUploadProps) {
     }
   }, [user, toast, onUploadComplete]);
 
+  // Clean up preview URL on unmount
+  // useEffect(() => {
+  //   return () => {
+  //     if (previewUrlRef.current) {
+  //       URL.revokeObjectURL(previewUrlRef.current);
+  //     }
+  //   };
+  // }, []);
+
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
@@ -122,13 +150,64 @@ export function ResumeUpload({ onUploadComplete }: ResumeUploadProps) {
             </div>
           )}
 
+          {fileInfo && (
+            <div className="p-4 bg-gray-50 rounded-lg">
+              <div className="flex items-center gap-3 mb-3">
+                <Eye className="h-6 w-6 text-blue-500" />
+                <div>
+                  <p className="font-medium">{fileInfo.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {ResumeService.getFileTypeDisplay(fileInfo.type)} •
+                    {ResumeService.formatFileSize(fileInfo.size)}
+                  </p>
+                </div>
+              </div>
+              
+              {previewUrl && (
+                <div className="space-y-3">
+                  <div className="flex justify-center">
+                    <iframe
+                      src={previewUrl}
+                      title="Resume preview"
+                      className="w-full h-64 border rounded-lg"
+                      style={{ minHeight: '200px' }}
+                    />
+                  </div>
+                  <div className="flex justify-center space-x-3">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => {
+                        window.open(previewUrl, '_blank');
+                      }}
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => {
+                        const link = document.createElement('a');
+                        link.href = previewUrl;
+                        link.download = fileInfo.name;
+                        link.click();
+                      }}
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <label
             htmlFor="resume-upload"
             className="flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary transition-colors"
           >
             <FileUp className="h-8 w-8 mb-2 text-muted-foreground" />
             <span className="text-sm font-medium">
-              {isUploading ? 'Uploading...' : 'Click to upload resume'}
+              {isUploading ? 'Uploading...' : fileInfo ? 'Change file' : 'Click to upload resume'}
             </span>
             <span className="text-xs text-muted-foreground mt-1">
               PDF, DOC, or DOCX (max 5MB)
