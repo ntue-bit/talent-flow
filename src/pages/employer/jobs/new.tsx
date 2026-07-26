@@ -11,9 +11,6 @@ export default function EmployerJobCreate() {
   };
 
   return (
-    <EmployerJobForm 
-      mode="create" 
-      onSubmit={handleSubmit} 
-    />
+    <EmployerJobForm mode="create" onSubmit={handleSubmit} />
   );
 }

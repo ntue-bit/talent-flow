@@ -2,12 +2,12 @@
 
 import React from "react";
 import { EmployerJobForm } from "@/components/employer/JobForm";
-import { useRouter } from "next/navigation";
+import { useParams } from "react-router-dom";
 
 export default function EmployerJobEdit() {
-  const router = useRouter();
-  const { id } = router.query;
-  
+  const params = useParams();
+  const jobId = params.id as string;
+
   const handleSubmit = (jobData: any) => {
     // Handle job update logic here
     // For now, just navigate back to jobs list
@@ -15,10 +15,6 @@ export default function EmployerJobEdit() {
   };
 
   return (
-    <EmployerJobForm 
-      mode="edit" 
-      jobId={id} 
-      onSubmit={handleSubmit} 
-    />
+    <EmployerJobForm mode="edit" jobId={jobId} onSubmit={handleSubmit} />
   );
 }

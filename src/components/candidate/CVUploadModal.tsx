@@ -2,12 +2,14 @@
 
 import React, { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { showSuccess, showError } from "@/utils/toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useNavigate } from "react-router-dom";
 
 export function CVUploadModal() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [file, setFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -44,7 +46,7 @@ export function CVUploadModal() {
         .getPublicUrl(`${user.id}/${file.name}`);
 
       showSuccess("CV uploaded successfully!");
-      // Optionally, you could close the modal and navigate elsewhere
+      navigate("/profile");
     } catch (error) {
       console.error("CV upload error:", error);
       showError("Failed to upload CV");
@@ -68,7 +70,7 @@ export function CVUploadModal() {
           className="mb-4"
         />
         <Button
-          variant="primary"
+          variant="default"
           size="lg"
           className="w-full"
           onClick={handleSubmit}
@@ -77,10 +79,10 @@ export function CVUploadModal() {
           {isUploading ? "Uploading..." : "Upload CV"}
         </Button>
         <Button
-          variant="secondary"
+          variant="outline"
           size="sm"
-          className="mt-2"
-          onClick={() => window.history.back()}
+          className="mt-2 w-full"
+          onClick={() => navigate("/")}
         >
           Cancel
         </Button>

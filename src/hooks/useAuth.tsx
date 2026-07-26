@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, useContext, createContext } from "react";
+import { useEffect, useState, useContext, createContext, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import type { User } from "@supabase/supabase-js";
+import type { User } from "@/types";
 
 interface AuthContextType {
   user: User | null;
@@ -20,18 +20,33 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN") {
-        setUser(session.user);
+    const { data } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+        if (session?.user) {
+          // Fetch user profile from database
+          const { data: profile, error } = await supabase
+            .from("users")
+            .select("*")
+            .eq("id", session.user.id)
+            .single();
+
+          if (error) {
+            console.error("Error fetching user profile:", error);
+          } else {
+            setUser(profile as User);
+          }
+        } else {
+          setUser(null);
+        }
+        setLoading(false);
       } else if (event === "SIGNED_OUT") {
         setUser(null);
-      } else if (event === "INITIAL_SESSION") {
-        setUser(session?.user ?? null);
+        setLoading(false);
       }
     });
 

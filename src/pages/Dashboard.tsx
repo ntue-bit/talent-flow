@@ -1,21 +1,23 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/Button";
-import { showSuccess, showError } from "@/utils/toast";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import type { Application } from "@/types";
 
 export function Dashboard() {
   const { user } = useAuth();
-  const [applications, setApplications] = useState<any[]>([]);
+  const navigate = useNavigate();
+  const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) {
       // Redirect to login if not authenticated
-      window.location.href = "/login";
+      navigate("/login");
       return;
     }
 
@@ -23,73 +25,85 @@ export function Dashboard() {
       try {
         const { data, error } = await supabase
           .from("applications")
-          .select("*")
+          .select("*, job:jobs(*)")
           .eq("user_id", user.id)
           .order("created_at", { ascending: false });
 
         if (error) throw error;
-        setApplications(data || []);
+        setApplications((data as Application[]) || []);
       } catch (error) {
         console.error("Error fetching applications:", error);
-        showError("Failed to load applications");
       } finally {
         setLoading(false);
       }
     };
 
     fetchApplications();
-  }, [user]);
+  }, [user, navigate]);
 
   if (loading) {
-    return <div className="p-6 text-center">Loading...</div>;
+    return (
+      <div className="container mx-auto p-6">
+        <div className="text-center">Loading...</div>
+      </div>
+    );
   }
 
   if (!user) {
-    return <div className="p-6 text-center">Please sign in to view your dashboard</div>;
+    return (
+      <div className="container mx-auto p-6 text-center">
+        Please sign in to view your dashboard
+      </div>
+    );
   }
 
   return (
-    <div className="max-w-3xl mx-auto p-6 space-y-6">
-      <h1 className="text-2xl font-bold text-white">My Applications</h1>
-      <Link to="/" className="text-white hover:text-blue-400">
-        ← Back to Home
-      </Link>
+    <div className="container mx-auto p-6 space-y-6">
+      <h1 className="text-3xl font-bold">My Applications</h1>
 
       {applications.length === 0 ? (
-        <div className="text-center py-12 text-slate-400">
-          No applications found.
+        <div className="text-center py-12">
+          <p className="text-muted-foreground">
+            No applications found. Start by applying to jobs!
+          </p>
+          <Button
+            variant="default"
+            className="mt-4"
+            onClick={() => navigate("/")}
+          >
+            Browse Jobs
+          </Button>
         </div>
       ) : (
         <div className="space-y-4">
           {applications.map((application) => (
-            <div
-              key={application.id}
-              className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-all"
-            >
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-white">
-                    {application.title || "Unknown Job"}
-                  </h3>
-                  <p className="text-slate-400 mt-1">
-                    {application.status || "Applied"}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm text-slate-400">
-                    {new Date(application.created_at).toLocaleDateString()}
-                  </p>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className="mt-2"
-                    onClick={() => window.location.href = `/application/${application.id}`}
-                  >
-                    View Details
-                  </Button>
-                </div>
-              </div>
-            </div>
+            <Card key={application.id}>
+              <CardHeader>
+                <CardTitle>
+                  {application.job?.title || "Unknown Job"}
+                </CardTitle>
+                <Badge
+                  variant={
+                    application.status === "Applied"
+                      ? "outline"
+                      : application.status === "Interview"
+                      ? "default"
+                      : "secondary"
+                  }
+                >
+                  {application.status}
+                </Badge>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Applied:{" "}
+                  {new Date(application.created_at).toLocaleDateString()}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Location: {application.job?.location || "Unknown"}
+                </p>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}

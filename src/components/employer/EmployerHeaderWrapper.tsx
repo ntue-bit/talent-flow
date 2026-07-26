@@ -1,7 +1,7 @@
 import React from "react";
 import { Header } from "@/components/ui/Header";
 import { EmployerHeader } from "./EmployerHeader";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth } from "@/hooks/useAuth";
 
 export function EmployerHeaderWrapper() {
   const { user } = useAuth();
@@ -13,6 +13,6 @@ export function EmployerHeaderWrapper() {
       ) : (
         <Header />
       )}
-    </header> {/* Properly closed the <header> tag */}
+    </header>
   );
 }

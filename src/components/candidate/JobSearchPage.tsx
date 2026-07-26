@@ -3,9 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { SalaryRangeSlider } from "@/utils/salaryRangeSlider";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { showSuccess, showError } from "@/utils/toast";
+import { useNavigate } from "react-router-dom";
 import type { Job } from "@/types";
 
 // Helper function to format salary values
@@ -15,6 +15,7 @@ const formatSalary = (value: number): string => {
 
 export function JobSearchPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [salaryRange, setSalaryRange] = useState<[number, number]>([0, 300000]);
@@ -70,7 +71,7 @@ export function JobSearchPage() {
   };
 
   const handleFilterChange = () => {
-    const filtered = jobs.filter(job => {
+    const filtered = jobs.filter((job) => {
       if (jobTypeFilter !== "all" && job.job_type !== jobTypeFilter) return false;
       if (locationFilter !== "all" && job.location !== locationFilter) return false;
       return true;
@@ -85,21 +86,66 @@ export function JobSearchPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between text-sm font-medium text-slate-400">
-        <span>{formatSalary(salaryRange[0])}</span>
-        <span>{formatSalary(salaryRange[1])}</span>
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-2xl font-bold">Find Jobs</h2>
+        <Button
+          variant="default"
+          size="sm"
+          onClick={() => navigate("/dashboard")}
+        >
+          My Applications
+        </Button>
       </div>
-      <div className="flex items-center">
+
+      {/* Salary Range Filter */}
+      <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-4">
+        <h3 className="text-lg font-semibold mb-3">Salary Range</h3>
+        <div className="flex justify-between text-sm font-medium text-slate-400 mb-2">
+          <span>{formatSalary(salaryRange[0])}</span>
+          <span>{formatSalary(salaryRange[1])}</span>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="300000"
+          step="10000"
+          value={salaryRange[1]}
+          onChange={(e) =>
+            setSalaryRange([salaryRange[0], parseInt(e.target.value)])
+          }
+          className="w-full"
+        />
+      </div>
+
+      {/* Location Filter */}
+      <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-4">
+        <h3 className="text-lg font-semibold mb-3">Location</h3>
         <input
           type="text"
           value={locationFilter}
-          onChange={(e) => {
-            setLocationFilter(e.target.value || "all");
-            handleFilterChange();
-          }}
+          onChange={(e) => setLocationFilter(e.target.value || "all")}
+          placeholder="Filter by location..."
           className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
+
+      {/* Job Type Filter */}
+      <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-4">
+        <h3 className="text-lg font-semibold mb-3">Job Type</h3>
+        <select
+          value={jobTypeFilter}
+          onChange={(e) => setJobTypeFilter(e.target.value)}
+          className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="all">All Types</option>
+          <option value="full-time">Full-time</option>
+          <option value="part-time">Part-time</option>
+          <option value="contract">Contract</option>
+          <option value="freelance">Freelance</option>
+        </select>
+      </div>
+
+      {/* Jobs List */}
       <div className="space-y-4">
         {filteredJobs.length === 0 ? (
           <div className="text-center py-12 text-slate-400">
@@ -117,7 +163,8 @@ export function JobSearchPage() {
                     {job.title}
                   </h3>
                   <p className="text-slate-400 mt-1">
-                    {job.employer_name || "Unknown Company"} • {job.location}
+                    {job.employer_name || "Unknown Company"} •{" "}
+                    {job.location}
                   </p>
                   <div className="flex flex-wrap gap-2 mt-3">
                     <span className="px-3 py-1 bg-blue-600/20 text-blue-400 rounded-full text-xs font-medium">
