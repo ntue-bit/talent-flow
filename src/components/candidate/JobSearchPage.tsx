@@ -8,6 +8,11 @@ import { Button } from "@/components/ui/Button";
 import { showSuccess, showError } from "@/utils/toast";
 import type { Job } from "@/types";
 
+// Helper function to format salary values
+const formatSalary = (value: number): string => {
+  return `$${value.toLocaleString()}`;
+};
+
 export function JobSearchPage() {
   const { user } = useAuth();
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -65,8 +70,8 @@ export function JobSearchPage() {
   return (
     <div className="space-y-4">
       <div className="flex justify-between text-sm font-medium text-slate-400">
-        <span>{formatSalary(range[0])}</span>
-        <span>{formatSalary(range[1])}</span>
+        <span>{formatSalary(salaryRange[0])}</span>
+        <span>{formatSalary(salaryRange[1])}</span>
       </div>
       <div className="flex items-center">
         <input
