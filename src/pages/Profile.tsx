@@ -57,7 +57,7 @@ export default function Profile() {
           github_url: data.github_url || '',
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Profile] Error fetching profile:', error);
       toast({
         title: 'Error loading profile',
@@ -87,11 +87,12 @@ export default function Profile() {
       if (error) throw error;
 
       setEditing(false);
+      fetchProfile();
       toast({
         title: 'Profile saved',
         description: 'Your profile has been updated successfully',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Profile] Error saving profile:', error);
       toast({
         title: 'Error saving profile',
@@ -135,76 +136,76 @@ export default function Profile() {
           </Button>
         </div>
 
-        {!editing && profile ? (
-          <div className="space-y-6">
-            <Card className="border-none">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                  <Edit className="h-5 w-5 text-primary" />
-                  <h2 className="text-lg font-medium">{profile.headline || 'Add a headline'}</h2>
-                </CardTitle>
-                {profile.bio && (
-                  <CardDescription className="mt-2">{profile.bio}</CardDescription>
-                )}
-              </CardHeader>
-            </Card>
-
-            <div className="space-y-4">
+        {!editing ? (
+          profile ? (
+            <div className="space-y-6">
               <Card className="border-none">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
-                    <FileText className="h-5 w-5 text-muted-foreground" />
-                    <h3 className="font-medium">Contact Information</h3>
+                    <Edit className="h-5 w-5 text-primary" />
+                    <h2 className="text-lg font-medium">{profile.headline || 'Add a headline'}</h2>
                   </CardTitle>
+                  {profile.bio && (
+                    <CardDescription className="mt-2">{profile.bio}</CardDescription>
+                  )}
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  {profile.location && (
-                    <div className="flex items-center gap-3">
-                      <MapPin className="h-4 w-4 text-muted-foreground" />
-                      <span>{profile.location}</span>
-                    </div>
-                  )}
-                  {profile.phone && (
-                    <div className="flex items-center gap-3">
-                      <Phone className="h-4 w-4 text-muted-foreground" />
-                      <span>{profile.phone}</span>
-                    </div>
-                  )}
-                  {profile.linkedin_url && (
-                    <div className="flex items-center gap-3">
-                      <Linkedin className="h-4 w-4 text-muted-foreground" />
-                      <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:underline">
-                        LinkedIn
-                      </a>
-                    </div>
-                  )}
-                  {profile.portfolio_url && (
-                    <div className="flex items-center gap-3">
-                      <Globe className="h-4 w-4 text-muted-foreground" />
-                      <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:underline">
-                        Portfolio
-                      </a>
-                    </div>
-                  )}
-                  {profile.github_url && (
-                    <div className="flex items-center gap-3">
-                      <Github className="h-4 w-4 text-muted-foreground" />
-                      <a href={profile.github_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:underline">
-                        GitHub
-                      </a>
-                    </div>
-                  )}
-                </CardContent>
               </Card>
+
+              <div className="space-y-4">
+                <Card className="border-none">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-3">
+                      <FileText className="h-5 w-5 text-muted-foreground" />
+                      <h3 className="font-medium">Contact Information</h3>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {profile.location && (
+                      <div className="flex items-center gap-3">
+                        <MapPin className="h-4 w-4 text-muted-foreground" />
+                        <span>{profile.location}</span>
+                      </div>
+                    )}
+                    {profile.phone && (
+                      <div className="flex items-center gap-3">
+                        <Phone className="h-4 w-4 text-muted-foreground" />
+                        <span>{profile.phone}</span>
+                      </div>
+                    )}
+                    {profile.linkedin_url && (
+                      <div className="flex items-center gap-3">
+                        <Linkedin className="h-4 w-4 text-muted-foreground" />
+                        <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:underline">
+                          LinkedIn
+                        </a>
+                      </div>
+                    )}
+                    {profile.portfolio_url && (
+                      <div className="flex items-center gap-3">
+                        <Globe className="h-4 w-4 text-muted-foreground" />
+                        <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:underline">
+                          Portfolio
+                        </a>
+                      </div>
+                    )}
+                    {profile.github_url && (
+                      <div className="flex items-center gap-3">
+                        <Github className="h-4 w-4 text-muted-foreground" />
+                        <a href={profile.github_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:underline">
+                          GitHub
+                        </a>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <p className="text-gray-500">No profile data found. Upload a resume to populate your profile or click Edit Profile to enter details.</p>
             </div>
           )
-        } : (
-          <div className="text-center py-12">
-            <p className="text-gray-500">No profile data found. Upload a resume to populate your profile.</p>
-          </div>
-        )}
-
-        {editing && (
+        ) : (
           <Card className="border-none">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
@@ -313,6 +314,6 @@ export default function Profile() {
           </Card>
         )}
       </div>
-    );
-  }
+    </div>
+  );
 }
