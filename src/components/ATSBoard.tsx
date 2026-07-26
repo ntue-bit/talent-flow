@@ -14,7 +14,7 @@ const stages = [
   'Rejected',
 ];
 
-export function ATSBoard() {
+export default function ATSBoard() {
   const { user } = useAuth();
   const [applications, setApplications] = useState<any[]>([]);
 
@@ -72,7 +72,6 @@ export function ATSBoard() {
     setApplications((prev) =>
       prev.map((a) => (a.id === app.id ? { ...a, stage: newStage } : a))
     );
-  };
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>
