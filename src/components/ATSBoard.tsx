@@ -72,6 +72,7 @@ export default function ATSBoard() {
     setApplications((prev) =>
       prev.map((a) => (a.id === app.id ? { ...a, stage: newStage } : a))
     );
+  };
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>
