@@ -1,1 +1,32 @@
-"use client"; import * as React from "react"; import { Slider as RadixSlider } from "@radix-ui/react-slider"; import { cn } from "@/lib/utils"; export function Slider({ min, max, step, value, onValueChange, className, ...props }: { min: number; max: number; step?: number; value: number[]; onValueChange: (newValue: number[]) => void; className?: string; } & React.ComponentProps<typeof RadixSlider>) { return ( <RadixSlider min={min} max={max} step={step} value={value} onValueChange={onValueChange} className={cn("w-full", className)} {...props} /> ); }
+"use client";
+
+import { Slider as UISlider } from "@/components/ui/shadcn/slider";
+
+export default function Slider({ 
+  min, 
+  max, 
+  step, 
+  value, 
+  onChange, 
+  className 
+}: {
+  min: number;
+  max: number;
+  step?: number;
+  value: number | number[];
+  onChange?: (value: number | number[]) => void;
+  className?: string;
+}) {
+  const values = Array.isArray(value) ? value : [value];
+  
+  return (
+    <UISlider
+      min={min}
+      max={max}
+      step={step}
+      value={values}
+      onChange={onChange}
+      className={className}
+    />
+  );
+}

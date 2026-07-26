@@ -1,54 +1,50 @@
 "use client";
 
-import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
+import React from "react";
+import clsx from "clsx";
 import { cn } from "@/lib/utils";
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-full text-sm font-semibold ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-  {
-    variants: {
-      variant: {
-        default: "bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/20",
-        destructive: "bg-red-600 text-white hover:bg-red-700 shadow-lg shadow-red-600/20",
-        outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-slate-800 text-white hover:bg-slate-700 shadow-lg shadow-slate-800/20",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default: "h-10 px-6 py-2",
-        sm: "h-8 rounded-full px-4 text-xs",
-        lg: "h-12 rounded-full px-8 text-base",
-        icon: "h-10 w-10",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-);
-
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
+interface ButtonProps {
+  children: React.ReactNode;
+  variant?: "primary" | "secondary" | "default" | "danger";
+  size?: "sm" | "md" | "lg";
+  disabled?: boolean;
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    );
-  }
-);
-Button.displayName = "Button";
+export function Button({ 
+  children, 
+  variant = "primary", 
+  size = "md", 
+  disabled = false 
+}: ButtonProps) {
+  const baseClasses = "font-medium rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-primary";
+  
+  const variants = {
+    primary: "bg-primary text-primary-foreground hover:bg-primary/90",
+    secondary: "bg-slate-200 text-slate-800 hover:bg-slate-300",
+    default: "bg-slate-100 text-slate-800 hover:bg-slate-200",
+    danger: "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+  };
 
-export { Button, buttonVariants };
+  const sizeClasses = {
+    sm: "px-3 py-1 text-sm",
+    md: "px-4 py-2",
+    lg: "px-6 py-3"
+  };
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      className={cn(
+        baseClasses,
+        variants[variant],
+        sizeClasses[size]
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+export default Button;

@@ -3,28 +3,57 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Button } from "./Button";
+import { useAuth } from "@/hooks/useAuth";
 
 export function Header() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return null;
+  }
+
   return (
-    <nav className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <div className="flex items-center space-x-4">
-          <Link to="/" className="text-white font-semibold text-xl">
-            MyApp
-          </Link>
-        </div>
-        <div className="flex items-center space-x-4">
-          <Link to="/profile" className="text-white hover:text-blue-400">
-            Profile
-          </Link>
-          <Link to="/dashboard" className="text-white hover:text-blue-400">
-            Dashboard
-          </Link>
-          <Link to="/login" className="text-white hover:text-blue-400">
-            Sign In
-          </Link>
+    <header className="bg-white shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center py-3">
+          <div className="flex items-center">
+            <Link to="/" className="text-xl font-semibold text-primary">
+              TalentFlow
+            </Link>
+          </div>
+          <nav className="hidden md:flex space-x-6">
+            <Link to="/" className="text-gray-700 hover:text-primary">
+              Home
+            </Link>
+            <Link to="/dashboard" className="text-gray-700 hover:text-primary">
+              Dashboard
+            </Link>
+            <Link to="/login" className="text-gray-700 hover:text-primary">
+              Login
+            </Link>
+          </nav>
+          <div className="flex items-center">
+            {user ? (
+              <div className="ml-4">
+                <Button variant="secondary" size="sm">
+                  Profile
+                </Button>
+                <Button variant="default" size="sm" onClick={() => window.location.href = "/logout"}>
+                  Logout
+                </Button>
+              </div>
+            ) : (
+              <Link href="/login">
+                <Button variant="default" size="sm">
+                  Sign In
+                </Button>
+              </Link>
+            )}
+          </div>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
+
+export default Header;

@@ -1,23 +1,23 @@
 "use client";
 
-import React from "react";
 import { Toaster } from "sonner";
+import { useEffect } from "react";
 
-const ToastNotifier = () => {
+export default function ToastNotifier() {
+  useEffect(() => {
+    // This component just renders the Toaster
+  }, []);
+
   return (
     <Toaster
-      position="top-right"
-      richColors
-      closeButton
-      toastOptions={{
-        style: {
-          borderRadius: "9999px",
-          padding: "12px 20px",
-          fontSize: "14px",
-        },
-      }}
+      position="top-center"
+      timeout={3000}
+      hideProgressBar={false}
+      closeOnClick
+      pauseOnHover
+      theme="light"
     />
   );
-};
+}
 
 export default ToastNotifier;
