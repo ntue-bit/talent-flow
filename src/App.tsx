@@ -1,9 +1,16 @@
-import React from 'react';
+import React from 'eact';
+import { BrowserRouter as Router, Routes, Route } from 'eact-router-dom';
+import Index from './pages/Index';
 
-export default function App() {
+function App() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-900 text-white">
-      <h1 className="text-2xl font-bold">Workspace Reset Complete. Ready for Job Ecosystem Build.</h1>
-    </div>
+    <Router>
+      <Routes>
+        <Route path="/" element={<Index />} />
+        {/* Future routes will be added here: /login, /dashboard, /admin, etc. */}
+      </Routes>
+    </Router>
   );
 }
+
+export default App;
