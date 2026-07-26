@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { Header } from "@/components/ui/Header";
 import { EmployerHeader } from "./EmployerHeader";
@@ -15,6 +13,6 @@ export function EmployerHeaderWrapper() {
       ) : (
         <Header />
       )}
-    </div>
+    </header> {/* Properly closed the <header> tag */}
   );
 }
