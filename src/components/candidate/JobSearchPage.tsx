@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { SalaryRangeSlider } from "@/utils/salaryRangeSlider";
 import { Button } from "@/components/ui/Button";
-import { Label } from "@/components/ui/label";
 import { showSuccess, showError } from "@/utils/toast";
 import type { Job } from "@/types";
 
@@ -70,16 +69,14 @@ export function JobSearchPage() {
         <span>{formatSalary(range[1])}</span>
       </div>
       <div className="flex items-center">
-        <Label className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <input
-            type="text"
-            value={locationFilter}
-            onChange={(e) => {
-              setLocationFilter(e.target.value || "all");
-            }}
-            className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </Label>
+        <input
+          type="text"
+          value={locationFilter}
+          onChange={(e) => {
+            setLocationFilter(e.target.value || "all");
+          }}
+          className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
       </div>
       <div className="space-y-4">
         {filteredJobs.length === 0 ? (
