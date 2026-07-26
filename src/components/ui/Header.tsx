@@ -1,59 +1,92 @@
 "use client";
 
 import React from "react";
-import { Link } from "react-router-dom";
-import { Button } from "./Button";
+import { Link, useLocation } from "react-router-dom";
+import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
+import { cn } from "@/lib/utils";
 
 export function Header() {
-  const { user, loading } = useAuth();
+  const { user, signOut, loading } = useAuth();
+  const location = useLocation();
+
+  const navLinks = [
+    { path: "/", label: "Jobs" },
+    { path: "/dashboard", label: "Dashboard" },
+    { path: "/profile", label: "Profile" },
+  ];
 
   if (loading) {
-    return null;
+    return (
+      <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+          <Link to="/" className="text-xl font-bold text-white">
+            TalentFlow
+          </Link>
+          <div className="flex items-center gap-4">
+            <div className="h-8 w-8 animate-pulse rounded-full bg-slate-700" />
+            <div className="h-8 w-24 animate-pulse rounded bg-slate-700" />
+          </div>
+        </div>
+      </header>
+    );
   }
 
   return (
-    <header className="bg-white shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center py-3">
-          <div className="flex items-center">
-            <Link to="/" className="text-xl font-semibold text-primary">
-              TalentFlow
+    <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur-sm sticky top-0 z-50">
+      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+        <Link to="/" className="text-xl font-bold text-white">
+          TalentFlow
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-6">
+          {navLinks.map((link) => (
+            <Link
+              key={link.path}
+              to={link.path}
+              className={cn(
+                "text-sm font-medium transition-colors hover:text-blue-400",
+                location.pathname === link.path
+                  ? "text-white"
+                  : "text-slate-400"
+              )}
+            >
+              {link.label}
             </Link>
-          </div>
-          <nav className="hidden md:flex space-x-6">
-            <Link to="/" className="text-gray-700 hover:text-primary">
-              Home
-            </Link>
-            <Link to="/dashboard" className="text-gray-700 hover:text-primary">
-              Dashboard
-            </Link>
-            <Link to="/login" className="text-gray-700 hover:text-primary">
-              Login
-            </Link>
-          </nav>
-          <div className="flex items-center">
-            {user ? (
-              <div className="ml-4">
-                <Button variant="secondary" size="sm">
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-4">
+          {user ? (
+            <>
+              <Link to="/dashboard">
+                <Button variant="ghost" size="sm">
+                  Dashboard
+                </Button>
+              </Link>
+              <Link to="/profile">
+                <Button variant="ghost" size="sm">
                   Profile
                 </Button>
-                <Button variant="default" size="sm" onClick={() => window.location.href = "/logout"}>
-                  Logout
-                </Button>
-              </div>
-            ) : (
-              <Link href="/login">
-                <Button variant="default" size="sm">
+              </Link>
+              <Button variant="outline" size="sm" onClick={signOut}>
+                Sign Out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">
+                <Button variant="ghost" size="sm">
                   Sign In
                 </Button>
               </Link>
-            )}
-          </div>
+              <Link to="/auth-landing">
+                <Button size="sm">Get Started</Button>
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>
   );
 }
-
-export default Header;

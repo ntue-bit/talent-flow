@@ -1,32 +1,28 @@
 "use client";
 
-import { Slider as UISlider } from "@/components/ui/shadcn/slider";
+import React from "react";
+import * as SliderPrimitive from "@radix-ui/react-slider";
+import { cn } from "@/lib/utils";
 
-export default function Slider({ 
-  min, 
-  max, 
-  step, 
-  value, 
-  onChange, 
-  className 
-}: {
-  min: number;
-  max: number;
-  step?: number;
-  value: number | number[];
-  onChange?: (value: number | number[]) => void;
-  className?: string;
-}) {
-  const values = Array.isArray(value) ? value : [value];
-  
-  return (
-    <UISlider
-      min={min}
-      max={max}
-      step={step}
-      value={values}
-      onChange={onChange}
-      className={className}
-    />
-  );
-}
+const Slider = React.forwardRef<
+  React.ElementRef<typeof SliderPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>
+>(({ className, ...props }, ref) => (
+  <SliderPrimitive.Root
+    ref={ref}
+    className={cn(
+      "relative flex w-full touch-none select-none items-center",
+      className
+    )}
+    {...props}
+  >
+    <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-slate-700">
+      <SliderPrimitive.Range className="absolute h-full bg-blue-600" />
+    </SliderPrimitive.Track>
+    <SliderPrimitive.Thumb className="block h-5 w-5 rounded-full border-2 border-white bg-blue-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:pointer-events-none disabled:opacity-50" />
+    <SliderPrimitive.TickMark className="absolute h-2 w-px bg-slate-600" />
+  </SliderPrimitive.Root>
+));
+Slider.displayName = SliderPrimitive.Root.displayName;
+
+export { Slider };
