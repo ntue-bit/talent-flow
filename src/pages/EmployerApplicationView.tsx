@@ -24,15 +24,13 @@ export default function EmployerApplicationView() {
         return;
       }
 
-      // In a real app, we'd need to get the application ID from URL params
-      // For now, we'll fetch a sample application or implement proper routing
+      // In a real app, you'd get the application ID from the URL params.
+      // For now, we just simulate loading.
       setLoading(false);
     };
 
-    return () => {
-      setLoading(false);
-    };
-  }, [user]);
+    fetchApplication();
+  }, [user, router]);
 
   if (loading) {
     return (
@@ -49,7 +47,7 @@ export default function EmployerApplicationView() {
   return (
     <div className="container mx-auto p-6">
       <h1 className="text-3xl font-bold mb-4">Application Details</h1>
-      
+
       {application ? (
         <Card>
           <CardHeader>
@@ -69,9 +67,9 @@ export default function EmployerApplicationView() {
             </div>
           </CardContent>
           <CardFooter>
-            <Button 
-              variant="secondary" 
-              size="sm" 
+            <Button
+              variant="secondary"
+              size="sm"
               className="mr-2"
               onClick={() => router.push("/dashboard")}
             >
@@ -83,7 +81,7 @@ export default function EmployerApplicationView() {
         <div className="text-center py-12">
           <p className="text-muted-foreground">Loading application details...</p>
         </div>
-      </div>
+      )}
     </div>
   );
 }
