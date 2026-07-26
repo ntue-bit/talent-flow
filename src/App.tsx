@@ -1,5 +1,5 @@
-"import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import React from 'eact';
+import { BrowserRouter as Router, Routes, Route } from 'eact-router-dom';
 import Index from './pages/Index';
 import Profile from './pages/Profile';
 import Dashboard from './pages/Dashboard';
