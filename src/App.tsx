@@ -7,7 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 
 // Pages
 import Dashboard from "./pages/Dashboard";
-import ATSBoard from "./components/ATSBoard";
+import { ATSBoard } from "./components/ATSBoard";
 import ProfileSettings from "./pages/ProfileSettings";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
