@@ -123,10 +123,10 @@ export function JobSearchPage() {
             <Sparkles className="h-3.5 w-3.5" /> Next-Gen AI Job Search & Matching
           </Badge>
           <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-tight">
-            Discover Your Next High-Impact Tech Career Role
+            Discover Your Next High Impact Job Career
           </h1>
           <p className="text-slate-300 text-base md:text-lg">
-            Connect directly with verified software companies, engineering teams, and enterprise product leaders hiring globally.
+            Connect directly with verified software companies, engineering teams, and enterprise product leaders hiring locally and globally.
           </p>
 
           {/* Quick Search Bar */}
