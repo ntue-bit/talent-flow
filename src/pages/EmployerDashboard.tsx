@@ -15,6 +15,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { toast } from "@/hooks/use-toast";
 import type { Job } from "@/types";
 import type { Application } from "@/types";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function EmployerDashboard() {
   const { user } = useAuth();
