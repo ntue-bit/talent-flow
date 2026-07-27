@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { showSuccess, showError } from "@/utils/toast";
 import { useNavigate } from "react-router-dom";
 import type { Job } from "@/types";
+import { SalaryRangeSlider } from "@/utils/salaryRangeSlider";
 
 // Helper function to format salary values
 const formatSalary = (value: number): string => {
@@ -30,12 +31,12 @@ export function JobSearchPage() {
   async function fetchJobs() {
     try {
       const { data, error } = await supabase
-        .from("jobs")
-        .select("*")
-        .eq("is_active", true)
-        .gte("salary_min", salaryRange[0])
-        .lte("salary_max", salaryRange[1])
-        .order("created_at", { ascending: false });
+        from("jobs")
+        select("*")
+        eq("is_active", true)
+        gte("salary_min", salaryRange[0])
+        lte("salary_max", salaryRange[1])
+        order("created_at", { ascending: false });
 
       if (error) throw error;
       setJobs((data as Job[]) || []);
@@ -72,8 +73,8 @@ export function JobSearchPage() {
 
   const handleFilterChange = () => {
     const filtered = jobs.filter((job) => {
-      if (jobTypeFilter !== "all" && job.job_type !== jobTypeFilter) return false;
-      if (locationFilter !== "all" && job.location !== locationFilter) return false;
+      if (jobTypeFilter!== "all" && job.job_type!== jobTypeFilter) return false;
+      if (locationFilter!== "all" && job.location!== locationFilter) return false;
       return true;
     });
 
@@ -104,16 +105,12 @@ export function JobSearchPage() {
           <span>{formatSalary(salaryRange[0])}</span>
           <span>{formatSalary(salaryRange[1])}</span>
         </div>
-        <input
-          type="range"
-          min="0"
-          max="300000"
-          step="10000"
-          value={salaryRange[1]}
-          onChange={(e) =>
-            setSalaryRange([salaryRange[0], parseInt(e.target.value)])
-          }
-          className="w-full"
+        <SalaryRangeSlider
+          min={0}
+          max={300000}
+          step={5000}
+          defaultValue={salaryRange}
+          onChange={(range) => setSalaryRange(range)}
         />
       </div>
 
@@ -147,7 +144,9 @@ export function JobSearchPage() {
 
       {/* Jobs List */}
       <div className="space-y-4">
-        {filteredJobs.length === 0 ? (
+        {loading? (
+          <div className="text-center py-12 text-slate-400">Loading jobs...</div>
+        ) : filteredJobs.length === 0? (
           <div className="text-center py-12 text-slate-400">
             No jobs match your current filters.
           </div>
