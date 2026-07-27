@@ -17,16 +17,18 @@ import {
   Building2, 
   Mail, 
   Lock, 
-  Sparkles
+  Sparkles,
+  AlertCircle
 } from "lucide-react";
 
 export default function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
 
   const initialTab = searchParams.get("tab") === "signup" ? "signup" : "signin";
   const [activeTab, setActiveTab] = useState<"signin" | "signup">(initialTab as "signin" | "signup");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Sign In Form State
   const [signInEmail, setSignInEmail] = useState("");
@@ -54,8 +56,12 @@ export default function Login() {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMessage(null);
+
     if (!signInEmail || !signInPassword) {
-      showError("Please enter your email and password");
+      const msg = "Please enter both email and password";
+      setErrorMessage(msg);
+      showError(msg);
       return;
     }
 
@@ -68,13 +74,23 @@ export default function Login() {
 
       if (error) throw error;
 
-      showSuccess("Welcome back! Redirecting...");
-      if (data.session) {
-        navigate("/");
+      showSuccess("Signed in successfully!");
+      await refreshUser();
+      
+      // Determine redirection based on user metadata/role
+      const userRole = data.session?.user?.user_metadata?.role;
+      if (userRole === "employer") {
+        navigate("/employer/dashboard");
+      } else if (userRole === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/dashboard");
       }
     } catch (error: any) {
       console.error("Sign in error:", error);
-      showError(error.message || "Invalid email or password");
+      const msg = error.message || "Invalid login credentials";
+      setErrorMessage(msg);
+      showError(msg);
     } finally {
       setIsSigningIn(false);
     }
@@ -82,13 +98,19 @@ export default function Login() {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMessage(null);
+
     if (!signUpEmail || !signUpPassword || !signUpFullName) {
-      showError("Please fill in all required fields");
+      const msg = "Please fill in all required fields";
+      setErrorMessage(msg);
+      showError(msg);
       return;
     }
 
     if (signUpPassword.length < 6) {
-      showError("Password must be at least 6 characters long");
+      const msg = "Password must be at least 6 characters long";
+      setErrorMessage(msg);
+      showError(msg);
       return;
     }
 
@@ -117,7 +139,6 @@ export default function Login() {
           role: selectedRole,
         });
 
-        // 3. Insert specific candidate or employer profile record
         if (selectedRole === "candidate") {
           await supabase.from("candidate_profiles").upsert({
             id: data.user.id,
@@ -133,16 +154,19 @@ export default function Login() {
         showSuccess("Account created successfully!");
         
         if (data.session) {
+          await refreshUser();
           navigate(selectedRole === "employer" ? "/employer/dashboard" : "/dashboard");
         } else {
-          showSuccess("Check your email or sign in with your credentials.");
+          showSuccess("Account registered! Please sign in with your credentials.");
           setActiveTab("signin");
           setSignInEmail(signUpEmail);
         }
       }
     } catch (error: any) {
       console.error("Sign up error:", error);
-      showError(error.message || "Failed to create account");
+      const msg = error.message || "Failed to create account";
+      setErrorMessage(msg);
+      showError(msg);
     } finally {
       setIsSigningUp(false);
     }
@@ -169,7 +193,10 @@ export default function Login() {
           </div>
 
           <Card className="bg-slate-900/80 border-slate-800 shadow-2xl p-6">
-            <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as "signin" | "signup")} className="w-full">
+            <Tabs value={activeTab} onValueChange={(val) => {
+              setActiveTab(val as "signin" | "signup");
+              setErrorMessage(null);
+            }} className="w-full">
               <TabsList className="grid grid-cols-2 bg-slate-950 border border-slate-800 p-1 rounded-xl mb-6">
                 <TabsTrigger value="signin" className="rounded-lg text-xs font-semibold data-[state=active]:bg-blue-600 data-[state=active]:text-white">
                   Sign In
@@ -178,6 +205,14 @@ export default function Login() {
                   Create Account
                 </TabsTrigger>
               </TabsList>
+
+              {/* Error Banner */}
+              {errorMessage && (
+                <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
 
               {/* TAB 1: SIGN IN */}
               <TabsContent value="signin" className="space-y-4">
@@ -225,7 +260,6 @@ export default function Login() {
               {/* TAB 2: SIGN UP */}
               <TabsContent value="signup" className="space-y-4">
                 <form onSubmit={handleSignUp} className="space-y-4">
-                  {/* Account Type Selector */}
                   <div className="space-y-2">
                     <Label className="text-xs font-semibold text-slate-300">Select Account Type</Label>
                     <div className="grid grid-cols-2 gap-3">
