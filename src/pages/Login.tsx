@@ -6,22 +6,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { showSuccess, showError } from "@/utils/toast";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
 import { 
-  Briefcase, 
   User, 
   Building2, 
   Mail, 
   Lock, 
-  ArrowRight, 
-  Sparkles, 
-  CheckCircle2,
-  ShieldCheck
+  Sparkles
 } from "lucide-react";
 
 export default function Login() {
@@ -30,7 +26,7 @@ export default function Login() {
   const { user } = useAuth();
 
   const initialTab = searchParams.get("tab") === "signup" ? "signup" : "signin";
-  const [activeTab, setActiveTab] = useState<"signin" | "signup">(initialTab as any);
+  const [activeTab, setActiveTab] = useState<"signin" | "signup">(initialTab as "signin" | "signup");
 
   // Sign In Form State
   const [signInEmail, setSignInEmail] = useState("");
@@ -173,7 +169,7 @@ export default function Login() {
           </div>
 
           <Card className="bg-slate-900/80 border-slate-800 shadow-2xl p-6">
-            <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as any)} className="w-full">
+            <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as "signin" | "signup")} className="w-full">
               <TabsList className="grid grid-cols-2 bg-slate-950 border border-slate-800 p-1 rounded-xl mb-6">
                 <TabsTrigger value="signin" className="rounded-lg text-xs font-semibold data-[state=active]:bg-blue-600 data-[state=active]:text-white">
                   Sign In
@@ -326,15 +322,4 @@ export default function Login() {
       <Footer />
     </div>
   );
-}
-</dyad-file>
-
-<dyad-write path="src/pages/AuthLanding.tsx" description="Redirect AuthLanding to the central Login page for seamless auth flows">
-"use client";
-
-import React, { useEffect } from "react";
-import Login from "./Login";
-
-export default function AuthLanding() {
-  return <Login />;
 }
