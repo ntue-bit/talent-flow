@@ -7,21 +7,19 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableHeader, TableRow, TableHead, TableCell, TableBody } from "@/components/ui/table";
+import { Header } from "@/components/ui/Header";
+import { Footer } from "@/components/ui/Footer";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { ModerationQueue } from "@/components/admin/ModerationQueue";
+import { MonetizationAnalytics } from "@/components/admin/MonetizationAnalytics";
+import { RBACDashboard } from "@/components/admin/RBACDashboard";
+import { Users, Briefcase, FileText, Shield, DollarSign, ShieldAlert, Key } from "lucide-react";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  
-  // Check if user is admin
-  useEffect(() => {
-    if (user) {
-      if (user.role !== "admin") {
-        navigate("/unauthorized");
-      }
-    }
-  }, [user, navigate]);
+  const [activeSection, setActiveSection] = useState<"overview" | "moderation" | "monetization" | "rbac">("overview");
 
   const [users, setUsers] = useState<any[]>([]);
   const [jobs, setJobs] = useState<any[]>([]);
@@ -29,41 +27,25 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (user && user.role !== "admin") {
+      navigate("/unauthorized");
+    }
+  }, [user, navigate]);
+
+  useEffect(() => {
     const fetchAllData = async () => {
       setLoading(true);
-      
       try {
-        // Fetch users
-        const { data: userData, error: userError } = await supabase
-          .from("users")
-          .select("*");
-        
-        if (userError) throw userError;
+        const { data: userData } = await supabase.from("users").select("*");
         setUsers(userData || []);
-        
-        // Fetch jobs
-        const { data: jobData, error: jobError } = await supabase
-          .from("jobs")
-          .select("*");
-        
-        if (jobError) throw jobError;
+
+        const { data: jobData } = await supabase.from("jobs").select("*");
         setJobs(jobData || []);
-        
-        // Fetch applications
-        const { data: appData, error: appError } = await supabase
-          .from("applications")
-          .select("*, candidate:profiles(*)");
-        
-        if (appError) throw appError;
+
+        const { data: appData } = await supabase.from("applications").select("*");
         setApplications(appData || []);
-        
-      } catch (error) {
-        console.error("Error fetching admin data:", error);
-        toast({
-          title: "Error loading data",
-          description: error.message,
-          variant: "destructive",
-        });
+      } catch (error: any) {
+        toast({ title: "Error loading admin data", description: error.message, variant: "destructive" });
       } finally {
         setLoading(false);
       }
@@ -72,238 +54,147 @@ export default function AdminDashboard() {
     fetchAllData();
   }, [user]);
 
-  if (!user) {
-    return null;
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">Loading...</div>
-      </div>
-    );
-  }
+  if (!user) return null;
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-        <p className="text-muted-foreground">
-          Manage your platform's administration
-        </p>
-      </div>
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+      <Header />
 
-      {/* User Management Stats */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>Total Users</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{users.length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Active Jobs</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{jobs.length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Applications</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{applications.length}</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* User Management Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Users</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="text-center py-4">Loading users...</div>
-          ) : users.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground">No users found.</p>
+      <main className="container mx-auto px-4 py-8 flex-1 space-y-8">
+        {/* Title Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+          <div>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="bg-red-500/10 text-red-400 border-red-500/20">
+                System Administrator
+              </Badge>
+              <span className="text-slate-500 text-xs">• Global Audit & Moderation</span>
             </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Joined</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {users.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell>
-                      {user.full_name || user.email}
-                    </TableCell>
-                    <TableCell>
-                      {user.email}
-                    </TableCell>
-                    <TableCell>
-                      <Badge 
-                        variant={user.role === "admin" ? "destructive" : "outline"} 
-                      >
-                        {user.role}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {new Date(user.created_at).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => navigate(`/admin/users/${user.id}`)}
-                      >
-                        Manage
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+            <h1 className="text-3xl font-extrabold text-white mt-1">
+              Admin Control Center
+            </h1>
+            <p className="text-slate-400 text-sm">
+              Manage platform users, job content moderation queues, monetization revenue, and RBAC matrix.
+            </p>
+          </div>
+        </div>
 
-      {/* Job Management Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Jobs</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="text-center py-4">Loading jobs...</div>
-          ) : jobs.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground">No jobs found.</p>
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Location</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Posted</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {jobs.map((job) => (
-                  <TableRow key={job.id}>
-                    <TableCell>
-                      {job.title}
-                    </TableCell>
-                    <TableCell>
-                      {job.location}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={job.job_type.toLowerCase()}>{job.job_type}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      {new Date(job.created_at).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      <Badge 
-                        variant={job.is_active ? "default" : "secondary"} 
-                      >
-                        {job.is_active ? "Active" : "Inactive"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => navigate(`/admin/jobs/${job.id}`)}
-                      >
-                        Manage
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+        {/* Section Navigation Tabs */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
+          <Button
+            variant={activeSection === "overview" ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setActiveSection("overview")}
+            className="text-xs gap-2"
+          >
+            <Users className="h-3.5 w-3.5" /> Platform Overview
+          </Button>
+          <Button
+            variant={activeSection === "moderation" ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setActiveSection("moderation")}
+            className="text-xs gap-2"
+          >
+            <ShieldAlert className="h-3.5 w-3.5" /> Moderation Queue
+          </Button>
+          <Button
+            variant={activeSection === "monetization" ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setActiveSection("monetization")}
+            className="text-xs gap-2"
+          >
+            <DollarSign className="h-3.5 w-3.5" /> Revenue & Billing
+          </Button>
+          <Button
+            variant={activeSection === "rbac" ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setActiveSection("rbac")}
+            className="text-xs gap-2"
+          >
+            <Key className="h-3.5 w-3.5" /> RBAC Matrix
+          </Button>
+        </div>
 
-      {/* Application Management Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Applications</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="text-center py-4">Loading applications...</div>
-          ) : applications.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground">No applications found.</p>
+        {/* Tab 1: Overview */}
+        {activeSection === "overview" && (
+          <div className="space-y-6">
+            <div className="grid gap-4 md:grid-cols-3">
+              <Card className="bg-slate-900/60 border-slate-800">
+                <CardHeader>
+                  <CardTitle className="text-sm font-semibold text-slate-400 uppercase">Total Users</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-3xl font-black text-white">{users.length}</p>
+                </CardContent>
+              </Card>
+              <Card className="bg-slate-900/60 border-slate-800">
+                <CardHeader>
+                  <CardTitle className="text-sm font-semibold text-slate-400 uppercase">Total Job Postings</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-3xl font-black text-white">{jobs.length}</p>
+                </CardContent>
+              </Card>
+              <Card className="bg-slate-900/60 border-slate-800">
+                <CardHeader>
+                  <CardTitle className="text-sm font-semibold text-slate-400 uppercase">Submitted Applications</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-3xl font-black text-white">{applications.length}</p>
+                </CardContent>
+              </Card>
             </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Candidate</TableHead>
-                  <TableHead>Job</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Applied</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {applications.map((application) => (
-                  <TableRow key={application.id}>
-                    <TableCell>
-                      {application.candidate_name || application.candidate?.full_name || "Unknown"}
-                    </TableCell>
-                    <TableCell>
-                      {application.job_title || "Unknown Job"}
-                    </TableCell>
-                    <TableCell>
-                      <Badge 
-                        variant={
-                          application.status === "Applied" ? "outline" :
-                          application.status === "Interview" ? "default" : "secondary"
-                        }
-                      >
-                        {application.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {new Date(application.applied_at || application.created_at).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => navigate(`/admin/applications/${application.id}`)}
-                      >
-                        Manage
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+
+            <Card className="bg-slate-900/60 border-slate-800">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="text-lg font-bold text-white">Platform Users</CardTitle>
+                <Button size="sm" variant="outline" onClick={() => navigate("/admin/users")}>
+                  Manage All Users
+                </Button>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-slate-800">
+                      <TableHead className="text-slate-400">User</TableHead>
+                      <TableHead className="text-slate-400">Email</TableHead>
+                      <TableHead className="text-slate-400">Role</TableHead>
+                      <TableHead className="text-slate-400">Joined</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {users.slice(0, 5).map((u) => (
+                      <TableRow key={u.id} className="border-slate-800/60">
+                        <TableCell className="font-semibold text-white">{u.full_name || u.email}</TableCell>
+                        <TableCell className="text-slate-400">{u.email}</TableCell>
+                        <TableCell>
+                          <Badge variant={u.role === "admin" ? "destructive" : "outline"} className="capitalize">
+                            {u.role || "candidate"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-slate-500 text-xs">
+                          {new Date(u.created_at).toLocaleDateString()}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Tab 2: Moderation Queue */}
+        {activeSection === "moderation" && <ModerationQueue />}
+
+        {/* Tab 3: Revenue & Monetization Analytics */}
+        {activeSection === "monetization" && <MonetizationAnalytics />}
+
+        {/* Tab 4: RBAC Matrix */}
+        {activeSection === "rbac" && <RBACDashboard />}
+      </main>
+
+      <Footer />
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CandidateMatchScoring } from "@/components/employer/CandidateMatchScoring";
 import { 
   User, 
   FileText, 
@@ -140,16 +140,17 @@ export function ATSKanbanBoard() {
                       key={candidate.id}
                       className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3 hover:border-slate-700 transition-all shadow-lg"
                     >
-                      <div className="flex justify-between items-start">
+                      <div className="flex justify-between items-start gap-2">
                         <div>
                           <h4 className="font-semibold text-slate-100 text-sm">{candidate.candidate_name}</h4>
                           <p className="text-xs text-slate-400">{candidate.job_title}</p>
                         </div>
                         {candidate.match_score && (
-                          <div className="flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                            <Sparkles className="h-3 w-3" />
-                            {candidate.match_score}% Match
-                          </div>
+                          <CandidateMatchScoring
+                            candidateName={candidate.candidate_name}
+                            candidateRole={candidate.job_title}
+                            matchScore={candidate.match_score}
+                          />
                         )}
                       </div>
 
