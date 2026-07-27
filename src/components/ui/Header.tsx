@@ -1,117 +1,99 @@
-"use client";
-
 import React from "react";
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Briefcase, User, LogOut, Shield } from "lucide-react";
 
 export function Header() {
   const { user, signOut } = useAuth();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
-    <header className="bg-slate-900/50 border-b border-slate-800">
-      <div className="container mx-auto px-4">
-        <div className="flex justify-between items-center h-16">
-          <Link to="/" className="text-2xl font-bold text-white">
-            JobBoard
-          </Link>
+    <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
+      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-2 font-bold text-xl text-white">
+          <Briefcase className="h-6 w-6 text-blue-500" />
+          <span>JobPortal</span>
+        </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-4">
-            <Link to="/" className="text-slate-300 hover:text-white transition-colors">
-              Home
-            </Link>
-            <Link to="/jobs" className="text-slate-300 hover:text-white transition-colors">
-              Jobs
-            </Link>
-            {user && (
-              <>
-                <Link to="/dashboard" className="text-slate-300 hover:text-white transition-colors">
-                  Dashboard
-                </Link>
-                <Link to="/profile" className="text-slate-300 hover:text-white transition-colors">
-                  Profile
-                </Link>
-              </>
-            )}
-          </nav>
-
-          {/* User Actions */}
-          <div className="flex items-center space-x-4">
-            {user ? (
-              <>
-                <span className="hidden md:block text-sm text-slate-300">
-                  {user.email}
-                </span>
+        <nav className="flex items-center gap-4">
+          {user ? (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate("/dashboard")}
+                className="text-slate-300 hover:text-white"
+              >
+                Dashboard
+              </Button>
+              
+              {user.role === "employer" && (
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
-                  onClick={signOut}
+                  onClick={() => navigate("/employer/dashboard")}
+                  className="text-slate-300 hover:text-white"
                 >
-                  Sign Out
+                  Employer Portal
                 </Button>
-              </>
-            ) : (
-              <Link to="/login">
-                <Button variant="default" size="sm">
-                  Sign In
+              )}
+
+              {user.role === "admin" && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate("/admin")}
+                  className="text-amber-400 hover:text-amber-300"
+                >
+                  <Shield className="h-4 w-4 mr-1" />
+                  Admin
                 </Button>
-              </Link>
-            )}
+              )}
 
-            {/* Mobile Menu Button */}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="md:hidden"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
-          </div>
-        </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate("/profile")}
+                className="text-slate-300 hover:text-white"
+              >
+                <User className="h-4 w-4 mr-1" />
+                Profile
+              </Button>
 
-        {/* Mobile Navigation */}
-        {mobileMenuOpen && (
-          <div className="md:hidden pb-4 space-y-2">
-            <Link
-              to="/"
-              className="block text-slate-300 hover:text-white transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Home
-            </Link>
-            <Link
-              to="/jobs"
-              className="block text-slate-300 hover:text-white transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Jobs
-            </Link>
-            {user && (
-              <>
-                <Link
-                  to="/dashboard"
-                  className="block text-slate-300 hover:text-white transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Dashboard
-                </Link>
-                <Link
-                  to="/profile"
-                  className="block text-slate-300 hover:text-white transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Profile
-                </Link>
-              </>
-            )}
-          </div>
-        )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={signOut}
+                className="text-slate-300 hover:text-white border-slate-700"
+              >
+                <LogOut className="h-4 w-4 mr-1" />
+                Sign Out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate("/login")}
+                className="text-slate-300 hover:text-white"
+              >
+                Sign In
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={() => navigate("/login")}
+              >
+                Get Started
+              </Button>
+            </>
+          )}
+        </nav>
       </div>
     </header>
   );
 }
+
+export default Header;
