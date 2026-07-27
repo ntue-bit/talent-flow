@@ -11,7 +11,7 @@ import EmployerJobEdit from "./pages/employer/jobs/[id]";
 import EmployerApplicationView from "./pages/EmployerApplicationView";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsersShow from "./pages/admin/users/index";
-import AdminUserEdit from "./pages/admin/users/[id]";
+import AdminUserEdit from "./pages/admin/users/[id].tsx";
 import AdminJobsShow from "./pages/admin/jobs/index";
 import AdminJobEdit from "./pages/admin/jobs/[id]";
 import AdminApplicationsShow from "./pages/admin/applications/index";
