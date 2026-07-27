@@ -10,9 +10,12 @@ import EmployerJobCreate from "./pages/employer/jobs/new";
 import EmployerJobEdit from "./pages/employer/jobs/[id]";
 import EmployerApplicationView from "./pages/EmployerApplicationView";
 import AdminDashboard from "./pages/AdminDashboard";
-import AdminUsersShow from "./pages/admin/users/[id]";
-import AdminJobsShow from "./pages/admin/jobs/[id]";
-import AdminApplicationsShow from "./pages/admin/applications/[id]";
+import AdminUsersShow from "./pages/admin/users/index";
+import AdminUserEdit from "./pages/admin/users/[id]";
+import AdminJobsShow from "./pages/admin/jobs/index";
+import AdminJobEdit from "./pages/admin/jobs/[id]";
+import AdminApplicationsShow from "./pages/admin/applications/index";
+import AdminApplicationEdit from "./pages/admin/applications/[id]";
 import Unauthorized from "./pages/Unauthorized";
 
 function App() {
@@ -30,9 +33,12 @@ function App() {
         <Route path="/employer/jobs/:id" element={<EmployerJobEdit />} />
         <Route path="/employer/application/:id" element={<EmployerApplicationView />} />
         <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/admin/users/:id" element={<AdminUsersShow />} />
-        <Route path="/admin/jobs/:id" element={<AdminJobsShow />} />
-        <Route path="/admin/applications/:id" element={<AdminApplicationsShow />} />
+        <Route path="/admin/users" element={<AdminUsersShow />} />
+        <Route path="/admin/users/:id" element={<AdminUserEdit />} />
+        <Route path="/admin/jobs" element={<AdminJobsShow />} />
+        <Route path="/admin/jobs/:id" element={<AdminJobEdit />} />
+        <Route path="/admin/applications" element={<AdminApplicationsShow />} />
+        <Route path="/admin/applications/:id" element={<AdminApplicationEdit />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
         {/* Other routes */}
       </Routes>
