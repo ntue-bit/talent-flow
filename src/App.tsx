@@ -4,6 +4,7 @@ import Profile from "./pages/Profile";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import AuthLanding from "./pages/AuthLanding";
+import JobDetail from "./pages/JobDetail";
 import EmployerDashboard from "./pages/EmployerDashboard";
 import EmployerJobs from "./pages/EmployerJobs";
 import EmployerJobCreate from "./pages/employer/jobs/new";
@@ -23,6 +24,7 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Index />} />
+        <Route path="/job/:id" element={<JobDetail />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/login" element={<Login />} />
@@ -40,7 +42,6 @@ function App() {
         <Route path="/admin/applications" element={<AdminApplicationsShow />} />
         <Route path="/admin/applications/:id" element={<AdminApplicationEdit />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
-        {/* Other routes */}
       </Routes>
     </Router>
   );
