@@ -30,6 +30,7 @@ export function JobSearchPage() {
 
   async function fetchJobs() {
     try {
+      setLoading(true);
       const { data, error } = await supabase
         from("jobs")
         select("*")
@@ -184,8 +185,7 @@ export function JobSearchPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-lg font-semibold text-white">
-                    ${job.salary_min?.toLocaleString()} - $
-                    {job.salary_max?.toLocaleString()}
+                    ${job.salary_min?.toLocaleString()} - ${job.salary_max?.toLocaleString()}
                   </p>
                   <p className="text-sm text-slate-400">{job.pay_period}</p>
                   <Button

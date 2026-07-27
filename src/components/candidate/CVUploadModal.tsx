@@ -28,16 +28,20 @@ export function CVUploadModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
     setIsUploading(true);
     try {
-      const result = await supabase.storage
+      const fileExt = file.name.split(".").pop()?.toLowerCase() || "pdf";
+      const fileName = `${user.id}-${Date.now()}.${fileExt}`;
+      const filePath = `${user.id}/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
         from("resumes")
-        upload(`${user.id}/${Date.now()}-${file.name}`, file, {
+        upload(filePath, file, {
           cacheControl: "3600",
           upsert: true,
           contentType: file.type,
         });
 
-      if (result.error) {
-        showError(`Upload failed: ${result.error.message}`);
+      if (uploadError) {
+        showError(`Upload failed: ${uploadError.message}`);
         return;
       }
 
@@ -49,7 +53,7 @@ export function CVUploadModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
       showError("Failed to upload CV");
     } finally {
       setIsUploading(false);
-      setFile(null;
+      setFile(null);
     }
   };
 
