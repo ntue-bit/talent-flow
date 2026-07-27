@@ -8,12 +8,14 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   signOut: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
   signOut: async () => {},
+  refreshUser: async () => {},
 });
 
 export function useAuth() {
@@ -24,44 +26,93 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
-        if (session?.user) {
-          // Fetch user profile from database
-          const { data: profile, error } = await supabase
-            .from("users")
-            .select("*")
-            .eq("id", session.user.id)
-            .single();
+  const syncUserProfile = async (sessionUser: any) => {
+    try {
+      // 1. Try to fetch profile from public.users table
+      const { data: profile, error } = await supabase
+        .from("users")
+        .select("*")
+        .eq("id", sessionUser.id)
+        .maybeSingle();
 
-          if (error) {
-            console.error("Error fetching user profile:", error);
-          } else {
-            setUser(profile as User);
-          }
-        } else {
-          setUser(null);
-        }
-        setLoading(false);
-      } else if (event === "SIGNED_OUT") {
-        setUser(null);
+      if (profile) {
+        setUser(profile as User);
+        return;
+      }
+
+      // 2. If profile not found in public.users, construct user object from metadata
+      const fallbackUser: User = {
+        id: sessionUser.id,
+        email: sessionUser.email || "",
+        full_name: sessionUser.user_metadata?.full_name || sessionUser.email?.split("@")[0] || "User",
+        role: sessionUser.user_metadata?.role || "candidate",
+        avatar_url: sessionUser.user_metadata?.avatar_url || "",
+        created_at: sessionUser.created_at || new Date().toISOString(),
+      };
+
+      setUser(fallbackUser);
+
+      // 3. Attempt to insert/upsert into public.users table in background
+      await supabase.from("users").upsert({
+        id: sessionUser.id,
+        email: sessionUser.email,
+        full_name: fallbackUser.full_name,
+        role: fallbackUser.role,
+      });
+    } catch (err) {
+      console.warn("User sync notice:", err);
+      if (sessionUser) {
+        setUser({
+          id: sessionUser.id,
+          email: sessionUser.email || "",
+          full_name: sessionUser.user_metadata?.full_name || sessionUser.email?.split("@")[0],
+          role: sessionUser.user_metadata?.role || "candidate",
+        });
+      }
+    }
+  };
+
+  const refreshUser = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      await syncUserProfile(session.user);
+    } else {
+      setUser(null);
+    }
+  };
+
+  useEffect(() => {
+    // Initial Session Check
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        syncUserProfile(session.user).finally(() => setLoading(false));
+      } else {
         setLoading(false);
       }
     });
 
-    return () => data.subscription.unsubscribe();
+    // Listen for Auth State Changes
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user) {
+        await syncUserProfile(session.user);
+      } else {
+        setUser(null);
+      }
+      setLoading(false);
+    });
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
   }, []);
 
   const signOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      console.error("Sign out error:", error.message);
-    }
+    await supabase.auth.signOut();
+    setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signOut }}>
+    <AuthContext.Provider value={{ user, loading, signOut, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );
