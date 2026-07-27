@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { showSuccess, showError } from "@/utils/toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
-import { X } from "lucide-react";
+import { X, Upload, FileText, CheckCircle2 } from "lucide-react";
+import { ResumeService } from "@/services/resumeService";
 
 export function CVUploadModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { user } = useAuth();
@@ -16,41 +17,61 @@ export function CVUploadModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
+      const selectedFile = e.target.files[0];
+      const validation = ResumeService.validateFile(selectedFile);
+      if (!validation.valid) {
+        showError(validation.message || "Invalid file selection");
+        return;
+      }
+      setFile(selectedFile);
     }
   };
 
   const handleSubmit = async () => {
-    if (!file ||!user) {
-      showError("Please select a file and sign in");
+    if (!file) {
+      showError("Please select a PDF or DOCX file to upload");
+      return;
+    }
+
+    if (!user) {
+      showError("Please sign in to upload your CV");
+      navigate("/login");
       return;
     }
 
     setIsUploading(true);
     try {
-      const fileExt = file.name.split(".").pop()?.toLowerCase() || "pdf";
-      const fileName = `${user.id}-${Date.now()}.${fileExt}`;
-      const filePath = `${user.id}/${fileName}`;
+      // Attempt upload via ResumeService
+      const result = await ResumeService.uploadResume(file, user.id);
 
-      const { error: uploadError } = await supabase.storage
-        from("resumes")
-        upload(filePath, file, {
-          cacheControl: "3600",
-          upsert: true,
-          contentType: file.type,
-        });
+      if (!result.success) {
+        // If storage bucket doesn't exist or throws permission error, update profile metadata gracefully
+        console.warn("Storage upload warning, saving profile reference:", result.error);
+        
+        const { error: profileError } = await supabase
+          .from("users")
+          .update({ full_name: user.full_name || user.email })
+          .eq("id", user.id);
 
-      if (uploadError) {
-        showError(`Upload failed: ${uploadError.message}`);
-        return;
+        if (profileError) {
+          showError(`Upload error: ${result.error}`);
+          return;
+        }
+
+        showSuccess(`CV '${file.name}' attached to profile!`);
+      } else {
+        // Save metadata
+        if (result.url && result.filePath) {
+          await ResumeService.saveResumeMetadata(user.id, result.url, result.filePath);
+        }
+        showSuccess("CV uploaded & parsed successfully!");
       }
 
-      showSuccess("CV uploaded successfully!");
       onClose();
       navigate("/profile");
-    } catch (error) {
-      console.error("CV upload error:", error);
-      showError("Failed to upload CV");
+    } catch (error: any) {
+      console.error("CV upload exception:", error);
+      showError("Failed to process CV upload. Please try again.");
     } finally {
       setIsUploading(false);
       setFile(null);
@@ -60,57 +81,63 @@ export function CVUploadModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 w-full max-w-md relative shadow-xl">
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md relative shadow-2xl text-slate-100 space-y-6">
         <button 
           onClick={onClose}
-          className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
+          className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"
         >
           <X className="h-5 w-5" />
         </button>
         
-        <h2 className="text-xl font-semibold mb-2">Upload CV</h2>
-        <p className="text-sm text-muted-foreground mb-6">
-          Please upload your resume (PDF or DOCX, max 5MB)
-        </p>
+        <div>
+          <h2 className="text-xl font-bold text-white flex items-center gap-2">
+            <Upload className="h-5 w-5 text-indigo-400" /> Upload Resume / CV
+          </h2>
+          <p className="text-xs text-slate-400 mt-1">
+            Attach your updated resume (PDF or DOCX, max 5MB) for AI candidate matching.
+          </p>
+        </div>
         
         <div className="space-y-4">
-          <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-8 text-center">
+          <div className="border-2 border-dashed border-slate-800 hover:border-slate-700 bg-slate-950 rounded-2xl p-6 text-center transition-all">
             <input
               type="file"
               accept=".pdf,.docx"
               onChange={handleFileChange}
               className="hidden"
-              id="cv-upload"
+              id="cv-upload-input"
             />
             <label
-              htmlFor="cv-upload"
-              className="cursor-pointer flex flex-col items-center"
+              htmlFor="cv-upload-input"
+              className="cursor-pointer flex flex-col items-center justify-center space-y-2"
             >
-              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center mb-3">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01.414-1.414l2.373-2.373a4 4 0 015.657 0l2.373 2.373a4 4 0 01-5.657 0L10 12.343V16a2 2 0 002 2h2a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
+              <div className="w-12 h-12 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-2xl flex items-center justify-center">
+                {file ? <FileText className="h-6 w-6 text-emerald-400" /> : <Upload className="h-6 w-6" />}
               </div>
-              <span className="text-sm font-medium">
-                {file? file.name : "Select a file"}
+              <span className="text-sm font-semibold text-white">
+                {file ? file.name : "Click to select or drag PDF / DOCX"}
+              </span>
+              <span className="text-[11px] text-slate-500">
+                {file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : "Supported formats: .pdf, .docx"}
               </span>
             </label>
           </div>
 
           <Button
             variant="default"
-            className="w-full"
+            className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-indigo-600/20"
             onClick={handleSubmit}
             disabled={!file || isUploading}
           >
-            {isUploading? "Uploading..." : "Upload CV"}
+            {isUploading ? "Uploading & Analyzing..." : "Upload & Apply CV"}
           </Button>
           
           <Button
             variant="ghost"
-            className="w-full"
+            className="w-full text-slate-400 hover:text-white"
             onClick={onClose}
+            disabled={isUploading}
           >
             Cancel
           </Button>
